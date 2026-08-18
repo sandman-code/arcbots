@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Omniwheel Robot Simulator</title>
+  <style>
+    canvas { background: #222; display: block; margin: 20px auto; border: 1px solid #555; }
+    .controls { text-align: center; color: white; font-family: sans-serif; }
+    input { width: 200px; }
+  </style>
+</head>
+<body>
+<canvas id="sim" width="600" height="600"></canvas>
+<div class="controls">
+  <p>Use arrow keys to move, A/D to rotate</p>
+  <label>vx: <input type="range" id="vx" min="-100" max="100" value="0"></label><br>
+  <label>vy: <input type="range" id="vy" min="-100" max="100" value="0"></label><br>
+  <label>ω (rotation): <input type="range" id="omega" min="-3" max="3" value="0" step="0.1"></label>
+</div>
+
+<script>
+const canvas = document.getElementById('sim');
+const ctx = canvas.getContext('2d');
+
+const vxSlider = document.getElementById('vx');
+const vySlider = document.getElementById('vy');
+const omegaSlider = document.getElementById('omega');
+
+const robot = {
+  x: 300,
+  y: 300,
+  theta: 0, // orientation
+  r: 30,    // radius
+  history: []
+};
+
+const wheelAngles = [0, 120, 240].map(a => a * Math.PI / 180); // radians
+const L = 20; // distance from center to wheel
+
+// Key state tracking
+const keyState = {
+  ArrowUp: false, ArrowDown: false,
+  ArrowLeft: false, ArrowRight: false,
+  KeyA: false, KeyD: false
+};
+
+document.addEventListener('keydown', e => {
+  if (keyState.hasOwnProperty(e.code)) keyState[e.code] = true;
+});
+
+document.addEventListener('keyup', e => {
+  if (keyState.hasOwnProperty(e.code)) keyState[e.code] = false;
+});
+
+function update() {
+  const dt = 0.1;
+  const speed = 50;
+  const rotSpeed = 1.5;
+
+  let vx = 0, vy = 0, omega = 0;
+
+  // Keyboard input
+  if (keyState.ArrowUp)    vy -= speed;
+  if (keyState.ArrowDown)  vy += speed;
+  if (keyState.ArrowLeft)  vx -= speed;
+  if (keyState.ArrowRight) vx += speed;
+  if (keyState.KeyA)       omega -= rotSpeed;
+  if (keyState.KeyD)       omega += rotSpeed;
+
+  // Slider input (optional)
+  vx += parseFloat(vxSlider.value);
+  vy += -parseFloat(vySlider.value); // invert y
+  omega += parseFloat(omegaSlider.value);
+
+  robot.x += vx * dt;
+  robot.y += vy * dt;
+  robot.theta += omega * dt;
+
+  robot.history.push({x: robot.x, y: robot.y});
+  if (robot.history.length > 200) robot.history.shift();
+}
+
+function drawRobot() {
+  ctx.save();
+  ctx.translate(robot.x, robot.y);
+  ctx.rotate(robot.theta);
+
+  // Draw base
+  ctx.strokeStyle = 'white';
+  ctx.beginPath();
+  ctx.arc(0, 0, robot.r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Draw heading
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(robot.r, 0);
+  ctx.strokeStyle = 'red';
+  ctx.stroke();
+
+  // Draw wheels
+  wheelAngles.forEach(angle => {
+    const wx = robot.r * Math.cos(angle);
+    const wy = robot.r * Math.sin(angle);
+    ctx.beginPath();
+    ctx.arc(wx, wy, 5, 0, 2 * Math.PI);
+    ctx.fillStyle = 'cyan';
+    ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+function drawHistory() {
+  ctx.beginPath();
+  robot.history.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  ctx.strokeStyle = 'lime';
+  ctx.stroke();
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  update();
+  drawHistory();
+  drawRobot();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Omniwheel Robot Simulator</title>
+  <style>
+    canvas { background: #222; display: block; margin: 20px auto; border: 1px solid #555; }
+    .controls { text-align: center; color: white; font-family: sans-serif; }
+    input { width: 200px; }
+  </style>
+</head>
+<body>
+<canvas id="sim" width="600" height="600"></canvas>
+<div class="controls">
+  <p>Use arrow keys to move, A/D to rotate</p>
+  <label>vx: <input type="range" id="vx" min="-100" max="100" value="0"></label><br>
+  <label>vy: <input type="range" id="vy" min="-100" max="100" value="0"></label><br>
+  <label>ω (rotation): <input type="range" id="omega" min="-3" max="3" value="0" step="0.1"></label>
+</div>
+
+<script>
+const canvas = document.getElementById('sim');
+const ctx = canvas.getContext('2d');
+
+
+const robot = {
+  x: 300,
+  y: 300,
+  theta: 0, // orientation
+  r: 30,    // radius
+  history: []
+};
+
+const wheelAngles = [0, 120, 240].map(a => a * Math.PI / 180); // radians
+const L = 20; // distance from center to wheel
+
+// Key state tracking
+const keyState = {
+  ArrowUp: false, ArrowDown: false,
+  ArrowLeft: false, ArrowRight: false,
+  KeyA: false, KeyD: false
+};
+
+document.addEventListener('keydown', e => {
+  if (keyState.hasOwnProperty(e.code)) keyState[e.code] = true;
+});
+
+document.addEventListener('keyup', e => {
+  if (keyState.hasOwnProperty(e.code)) keyState[e.code] = false;
+});
+
+function update() {
+  const dt = 0.1;
+  const speed = 50;
+  const rotSpeed = 1.5;
+
+  let vx = 0, vy = 0, omega = 0;
+
+  // Keyboard input
+  if (keyState.ArrowUp)    vy -= speed;
+  if (keyState.ArrowDown)  vy += speed;
+  if (keyState.ArrowLeft)  vx -= speed;
+  if (keyState.ArrowRight) vx += speed;
+  if (keyState.KeyA)       omega -= rotSpeed;
+  if (keyState.KeyD)       omega += rotSpeed;
+
+
+  robot.x += vx * dt;
+  robot.y += vy * dt;
+  robot.theta += omega * dt;
+
+  robot.history.push({x: robot.x, y: robot.y});
+  if (robot.history.length > 200) robot.history.shift();
+}
+
+function drawRobot() {
+  ctx.save();
+  ctx.translate(robot.x, robot.y);
+  ctx.rotate(robot.theta);
+
+  // Draw base
+  ctx.strokeStyle = 'white';
+  ctx.beginPath();
+  ctx.arc(0, 0, robot.r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Draw heading
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(robot.r, 0);
+  ctx.strokeStyle = 'red';
+  ctx.stroke();
+
+  // Draw wheels
+  wheelAngles.forEach(angle => {
+    const wx = robot.r * Math.cos(angle);
+    const wy = robot.r * Math.sin(angle);
+    ctx.beginPath();
+    ctx.arc(wx, wy, 5, 0, 2 * Math.PI);
+    ctx.fillStyle = 'cyan';
+    ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+function drawHistory() {
+  ctx.beginPath();
+  robot.history.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  ctx.strokeStyle = 'lime';
+  ctx.stroke();
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  update();
+  drawHistory();
+  drawRobot();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Omniwheel Robot Simulator</title>
+  <style>
+    canvas { background: #222; display: block; margin: 20px auto; border: 1px solid #555; }
+    .controls { text-align: center; color: white; font-family: sans-serif; }
+    input { width: 200px; }
+  </style>
+</head>
+<body>
+<canvas id="sim" width="600" height="600"></canvas>
+<div class="controls">
+  <p>Use arrow keys to move, A/D to rotate</p>
+  <label>vx: <input type="range" id="vx" min="-100" max="100" value="0"></label><br>
+  <label>vy: <input type="range" id="vy" min="-100" max="100" value="0"></label><br>
+  <label>ω (rotation): <input type="range" id="omega" min="-3" max="3" value="0" step="0.1"></label>
+</div>
+
+<script>
+const canvas = document.getElementById('sim');
+const ctx = canvas.getContext('2d');
+
+const vxSlider = document.getElementById('vx');
+const vySlider = document.getElementById('vy');
+const omegaSlider = document.getElementById('omega');
+
+const robot = {
+  x: 300,
+  y: 300,
+  theta: 0, // orientation
+  r: 30,    // radius
+  history: []
+};
+
+const wheelAngles = [0, 120, 240].map(a => a * Math.PI / 180); // radians
+const L = 20; // distance from center to wheel
+
+// Key state tracking
+const keyState = {
+  ArrowUp: false, ArrowDown: false,
+  ArrowLeft: false, ArrowRight: false,
+  KeyA: false, KeyD: false
+};
+
+document.addEventListener('keydown', e => {
+  if (keyState.hasOwnProperty(e.code)) keyState[e.code] = true;
+});
+
+document.addEventListener('keyup', e => {
+  if (keyState.hasOwnProperty(e.code)) keyState[e.code] = false;
+});
+
+function update() {
+  const dt = 0.1;
+  const speed = 50;
+  const rotSpeed = 1.5;
+
+  let vx = 0, vy = 0, omega = 0;
+
+  // Keyboard input
+  if (keyState.ArrowUp)    vy -= speed;
+  if (keyState.ArrowDown)  vy += speed;
+  if (keyState.ArrowLeft)  vx -= speed;
+  if (keyState.ArrowRight) vx += speed;
+  if (keyState.KeyA)       omega -= rotSpeed;
+  if (keyState.KeyD)       omega += rotSpeed;
+
+  // Slider input (optional)
+  vx += parseFloat(vxSlider.value);
+  vy += -parseFloat(vySlider.value); // invert y
+  omega += parseFloat(omegaSlider.value);
+
+  robot.x += vx * dt;
+  robot.y += vy * dt;
+  robot.theta += omega * dt;
+
+  robot.history.push({x: robot.x, y: robot.y});
+  if (robot.history.length > 200) robot.history.shift();
+}
+
+function drawRobot() {
+  ctx.save();
+  ctx.translate(robot.x, robot.y);
+  ctx.rotate(robot.theta);
+
+  // Draw base
+  ctx.strokeStyle = 'white';
+  ctx.beginPath();
+  ctx.arc(0, 0, robot.r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Draw heading
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(robot.r, 0);
+  ctx.strokeStyle = 'red';
+  ctx.stroke();
+
+  // Draw wheels
+  wheelAngles.forEach(angle => {
+    const wx = robot.r * Math.cos(angle);
+    const wy = robot.r * Math.sin(angle);
+    ctx.beginPath();
+    ctx.arc(wx, wy, 5, 0, 2 * Math.PI);
+    ctx.fillStyle = 'cyan';
+    ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+function drawHistory() {
+  ctx.beginPath();
+  robot.history.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  ctx.strokeStyle = 'lime';
+  ctx.stroke();
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  update();
+  drawHistory();
+  drawRobot();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
+

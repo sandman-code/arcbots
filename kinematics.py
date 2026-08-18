@@ -12,21 +12,20 @@ all units in mm
 alpha = np.pi / 3
 
 # radius of wheels
-r = 38.1 / 2
+r = 38.1 / 2 / 1000
 
 # distance of wheel to center of robot frame
-d = 15
+d = 102 / 1000
 
 # complete transformation matrix
-H_0 = np.array([[-d, 1, 0], 
-                [-d, -1 / 2, -np.sin(alpha)], 
-                [-d, -1 / 2, np.sin(alpha)]])
+H_0 = np.array([[-d, 1, 0], [-d, -1 / 2, -np.sin(alpha)], [-d, -1 / 2, np.sin(alpha)]])
 
+max_angular = 87.44
 
 
 def fk(omega_bz, v_bx, v_by):
     """
-    Calculates the angular wheel velocities of the robot 
+    Calculates the angular wheel velocities of the robot
 
     Parameters
     ----------
@@ -57,9 +56,9 @@ def ik(u_1, u_2, u_3):
     ----------
     u_1 : float
         Angular velocity of wheel 1
-    u_2 : float 
+    u_2 : float
         Angular velocity of wheel 2
-    u_3 : float 
+    u_3 : float
         Angular velocity of wheel 3
 
     Raises
@@ -71,5 +70,16 @@ def ik(u_1, u_2, u_3):
     q_dot : 1x3 ndarray[float]
         The angular, x, and y velcoities of the robot
     """
-    
+
     return np.round(np.dot(np.linalg.inv(H_0), np.array([u_1, u_2, u_3])) * r, 3)
+
+
+def check_max_rpm(speed):
+    return speed * (60 / (2 * np.pi)) >= 835
+
+
+def convert_to_pwm(speed):
+    if check_max_rpm(speed):
+        print("Max Speed Reached")
+        return 100
+    return speed / max_angular * 100
