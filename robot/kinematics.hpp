@@ -1,17 +1,17 @@
 #pragma once
 #include "core/math/types.hpp"
 
-template <typename T>
-
+template <VectorLike TaskVector, VectorLike JointVector>
 
 class Kinematics
 {
 private:
-    int dimension;
+    int dof;
 
 public:
-    Kinematics(/* args */);
+    Kinematics(int dof);
     Kinematics();
-    virtual T forward();
-    virtual T inverse();
+    virtual ~Kinematics() = default;
+    virtual TaskVector forward(const JointVector &q) const = 0;
+    virtual JointVector inverse(const TaskVector &x) const = 0;
 };
