@@ -1,0 +1,21 @@
+schema_version: 1
+id: tri_arc_v1
+revision: 1
+kind: ring
+source: "Original synthetic three-lobe ring"
+provenance: {default: synthetic, note: "Mass modelled as a thin hoop at 76 mm"}
+mount: {interface: center_hub_v1}
+mounts_supported: [fixed, passive]
+mass_kg: 0.120
+com_m: [0.0, 0.0, 0.0]
+inertia_kgm2: {ixx: 3.50e-4, iyy: 3.50e-4, izz: 6.93e-4, ixy: 0.0, ixz: 0.0, iyz: 0.0}
+friction: 0.3
+contact_damping_ratio: 0.2   # 1 = dead stop, lower = springier; a guess until a drop test
+passive_bearing: {damping_nms: 5.0e-4, friction_nm: 5.0e-4}  # used only by mount: passive
+tube:   # stacked rounded bands following a lobed outline
+  lobes: 3
+  base_radius_m: 0.071        # band centreline
+  lobe_center_radius_m: 0.070
+  lobe_radius_m: 0.016        # peak = 0.070 + 0.016 + tube 0.004 = 90 mm
+  tube_radius_m: 0.004
+  row_offsets_m: [-0.005, 0.005]

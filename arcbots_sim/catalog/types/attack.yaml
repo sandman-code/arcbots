@@ -1,0 +1,4 @@
+schema_version: 1
+id: attack
+description: "Fast spin, fixed ring: hits hardest"
+spin_radps: 30.0   # default spin; positive is counterclockwise

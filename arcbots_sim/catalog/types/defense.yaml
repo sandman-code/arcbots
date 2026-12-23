@@ -1,0 +1,4 @@
+schema_version: 1
+id: defense
+description: "Slow spin: keeps wheel speed and torque in reserve"
+spin_radps: 8.0   # default spin; positive is counterclockwise

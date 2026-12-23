@@ -1,0 +1,12 @@
+schema_version: 1
+id: prototype_b
+type: balance
+frame: circular_v1
+drive:
+  wheel: omni_38_v1
+  motor: coliao_6v_1000_est_v1
+  driver: l298n_est_v1
+battery: pack_est_v1
+ring:
+  part: tri_arc_v1
+  mount: passive

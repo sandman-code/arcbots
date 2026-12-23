@@ -1,0 +1,4 @@
+schema_version: 1
+id: balance
+description: "Middle ground"
+spin_radps: 13.0   # default spin; positive is counterclockwise

@@ -1,0 +1,12 @@
+schema_version: 1
+id: l298n_est_v1
+revision: 1
+kind: driver
+source: "User-reported L298N module; electrical values estimated"
+provenance: {default: synthetic, note: "Real voltage drop varies with current"}
+mount: {interface: deck_grid_v1}
+mass_kg: 0.030
+com_m: [0.0, 0.0, 0.0]
+inertia_kgm2: {ixx: 6.445e-6, iyy: 6.445e-6, izz: 9.245e-6, ixy: 0.0, ixz: 0.0, iyz: 0.0}
+voltage_drop_v: 1.8
+pwm_deadband: 0.03

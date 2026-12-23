@@ -1,0 +1,22 @@
+schema_version: 1
+id: circular_v1
+revision: 1
+kind: frame
+source: "Original synthetic fixture; no CAD behind it yet"
+provenance: {default: synthetic, note: "Toy-scale starting values, mass modelled as a solid disc"}
+# Part origin is the centre of the axle plane. +x is forward, +z up.
+mass_kg: 0.35
+com_m: [0.0, 0.0, 0.005]
+inertia_kgm2: {ixx: 4.169e-4, iyy: 4.169e-4, izz: 7.623e-4, ixy: 0.0, ixz: 0.0, iyz: 0.0}
+interfaces: {motor: motor_clamp_24_v1, driver: deck_grid_v1, battery: deck_grid_v1, ring: center_hub_v1}
+axles:
+  - {angle_deg: 0.0, radius_m: 0.055, z_m: 0.0}
+  - {angle_deg: 120.0, radius_m: 0.055, z_m: 0.0}
+  - {angle_deg: 240.0, radius_m: 0.055, z_m: 0.0}
+driver_mount: {pos_m: [0.0, 0.0, 0.0]}
+battery_mount: {pos_m: [0.0, 0.0, 0.041]}
+ring_mount: {pos_m: [0.0, 0.0, 0.0]}
+friction: 0.3
+geometry:
+  - {type: cylinder, size_m: [0.042, 0.010], pos_m: [0.0, 0.0, 0.0]}
+  - {type: cylinder, size_m: [0.060, 0.002], pos_m: [0.0, 0.0, 0.029]}

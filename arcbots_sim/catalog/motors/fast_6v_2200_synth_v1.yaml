@@ -1,0 +1,20 @@
+schema_version: 1
+id: fast_6v_2200_synth_v1
+revision: 1
+kind: motor
+source: "Synthetic target for a 30 rad/s attack robot; not a real product"
+provenance: {default: synthetic, note: "Invented; housing assumed the same size and mass as the 1000 RPM motor"}
+mount: {interface: motor_clamp_24_v1, pos_m: [-0.024, 0.0, 0.0]}  # housing centre from the axle
+shaft_interface: d_shaft_6mm_v1
+mass_kg: 0.045           # housing only; it rides on the frame
+com_m: [0.0, 0.0, 0.0]
+inertia_kgm2: {ixx: 3.24e-6, iyy: 4.995e-6, izz: 4.995e-6, ixy: 0.0, ixz: 0.0, iyz: 0.0}
+# All of these are at the output shaft. Do not apply the gearbox ratio again.
+rated_voltage_v: 6.0
+no_load_rpm: 2200.0
+speed_limit_radps: 190.0   # fastest wheel speed the controller asks for
+stall_torque_nm: 0.06
+torque_limit_nm: 0.06
+rotor_inertia_kgm2: 1.0e-5
+bearing_damping_nms: 5.0e-6
+bearing_friction_nm: 3.0e-4

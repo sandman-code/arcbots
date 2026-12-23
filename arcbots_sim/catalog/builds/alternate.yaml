@@ -1,0 +1,13 @@
+# Every swappable part differs from prototype_a.
+schema_version: 1
+id: alternate
+type: defense
+frame: compact_v1
+drive:
+  wheel: omni_44_v1
+  motor: geared_6v_500_synth_v1
+  driver: l298n_est_v1
+battery: pack_est_v1
+ring:
+  part: penta_arc_v1
+  mount: passive

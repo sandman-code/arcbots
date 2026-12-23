@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arcbots_sim"
+version = "0.1.0"
+description = "Modular three-omniwheel battle simulator (synthetic parameters, not hardware-validated)"
+requires-python = ">=3.8"
+# 3.2.3 is the tested release and the last one with Python 3.8 wheels.
+dependencies = ["mujoco==3.2.3", "numpy>=1.21", "PyYAML>=6.0", "glfw>=2.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+# Explicit: core/, robot/, sandbox/ and extern/ are not Python packages.
+[tool.setuptools]
+packages = ["arcbots_sim"]
+
+[tool.setuptools.package-data]
+arcbots_sim = ["catalog/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

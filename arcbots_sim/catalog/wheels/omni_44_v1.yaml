@@ -1,0 +1,19 @@
+schema_version: 1
+id: omni_44_v1
+revision: 1
+kind: wheel
+source: "Synthetic omniwheel fixture"
+provenance: {default: synthetic, note: "Traction coefficients and slip gains are guesses until measured"}
+# Part axes: +x is the axle, pointing radially outward from the chassis.
+mount: {interface: d_shaft_6mm_v1}
+mass_kg: 0.032
+com_m: [0.0, 0.0, 0.0]
+inertia_kgm2: {ixx: 7.744e-6, iyy: 4.256e-6, izz: 4.256e-6, ixy: 0.0, ixz: 0.0, iyz: 0.0}
+radius_m: 0.022
+width_m: 0.012
+friction: 0.3            # contact with opponents and walls, never the floor
+traction:
+  mu_driven: 0.8
+  mu_passive: 0.08       # along the axle, where the rollers turn
+  slip_gain_driven: 20.0 # N s/m
+  slip_gain_passive: 5.0
