@@ -6,7 +6,7 @@ integral is stored separately: the two differ whenever the normal turns.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from .config import BattleConfig
 from .runtime import ContactSample
@@ -49,12 +49,18 @@ class _Encounter:
 
 
 class Battle:
-    def __init__(self, robots: Sequence[str], timestep: float, config: BattleConfig = BattleConfig()):
+    def __init__(self, robots: Sequence[str], timestep: float, config: BattleConfig = BattleConfig(),
+                 masses: Optional[Mapping[str, float]] = None):
+        """``masses`` in kg; robots left out count as the reference mass."""
         self.robots, self.dt, self.config = tuple(robots), timestep, config
         self._gap = max(1, round(config.encounter_gap / timestep))
         self._window = max(1, round(config.impact_window / timestep))
         self._limit = round(config.round_seconds / timestep)
+        self.set_masses(masses or {})
         self.reset()
+
+    def set_masses(self, masses: Mapping[str, float]) -> None:
+        self._scale = {r: self.config.reference_mass / masses.get(r, self.config.reference_mass) for r in self.robots}
 
     def reset(self) -> None:
         self.health: Dict[str, float] = {r: self.config.health for r in self.robots}
@@ -117,9 +123,11 @@ class Battle:
         c = self.config
         e.damage = (0.0, 0.0)
         if e.first.closing_speed >= c.min_closing_speed:
-            total = max(0.0, e.window_impulse - c.min_impulse) * c.damage_per_ns
+            def damage(robot, share):
+                felt = e.window_impulse * self._scale[robot]
+                return min(c.max_damage, max(0.0, felt - c.min_impulse) * c.damage_per_ns * share)
             share = e.first.share_a   # what a brought is what b takes
-            e.damage = (min(c.max_damage, total * (1 - share)), min(c.max_damage, total * share))
+            e.damage = (damage(e.first.a, 1 - share), damage(e.first.b, share))
         for r, damage in zip((e.first.a, e.first.b), e.damage):
             self.health[r] = max(0.0, self.health[r] - damage)
         self.last_impact = self._event("impact", e, tick, e.window_impulse)

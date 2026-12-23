@@ -65,8 +65,12 @@ have been simulated, D1 in rough form.
   *Risk:* a softer tip may grip and lose more spin.
 - **A2. Hit coast (F).** The accelerometer or a wheel-speed jump detects a hit; motors release for about 0.4 s,
   then recover. *Risk:* false triggers. An emergency stop must still override it and brake.
+- **A5. Recoil kick (F). Built**, as `--recoil SPEED`. After a hit the robot drives itself in the direction it was
+  knocked, sensed by its accelerometer. Throws grew from 22 to 58 cm for the 5.5 inch robot and from 21 to 51 cm
+  for `prototype_a`. *Risk:* it is partly theatre, and a brace or ring-out rule must account for it.
 - **A3. Weight at the rim (H).** Moving mass outward stores more energy at the same rpm.
   *Risk:* slower spin-up, and more energy to contain.
+  Tested on the 5.5 inch robot: 30 g more at the rim did not increase the throw.
 - **A4. Opposite spin directions (R/H).** At 16 rad/s, opposite spins bounced apart at 0.48 m/s against 0.31, and
   lost 5 rad/s instead of 12. Retested at 30 with springy rings: they
   bounced *less* (1.49 against 1.93 m/s) but lost 8 rad/s instead of 20. A "left-spin" robot type costs nothing to build.

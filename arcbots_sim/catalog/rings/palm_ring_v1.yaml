@@ -1,0 +1,21 @@
+schema_version: 1
+id: palm_ring_v1
+revision: 1
+kind: ring
+source: "Synthetic three-lobe ring for a 5.5 inch robot"
+provenance: {default: synthetic, note: "Mass modelled as a thin hoop at 60 mm"}
+mount: {interface: center_hub_v1}
+mounts_supported: [fixed, passive]
+mass_kg: 0.060
+com_m: [0.0, 0.0, 0.0]
+inertia_kgm2: {ixx: 1.09e-4, iyy: 1.09e-4, izz: 2.16e-4, ixy: 0.0, ixz: 0.0, iyz: 0.0}
+friction: 0.3
+contact_damping_ratio: 0.2   # 1 = dead stop, lower = springier; a guess until a drop test
+passive_bearing: {damping_nms: 1.0e-4, friction_nm: 2.0e-4}  # used only by mount: passive
+tube:   # stacked rounded bands following a lobed outline
+  lobes: 3
+  base_radius_m: 0.056        # band centreline
+  lobe_center_radius_m: 0.054
+  lobe_radius_m: 0.013        # peak = 0.054 + 0.013 + tube 0.003 = 70 mm
+  tube_radius_m: 0.003
+  row_offsets_m: [-0.003, 0.003]

@@ -61,7 +61,7 @@ def test_combined_inertia_matches_mujoco_fusion():
     assert np.allclose(r @ np.diag(m.body_inertia[1]) @ r.T, inertia, atol=1e-9)
 
 
-@pytest.mark.parametrize("name", ["prototype_a", "alternate", "cad_example"])
+@pytest.mark.parametrize("name", ["prototype_a", "alternate", "cad_example", "palm_attack"])
 def test_visuals_add_no_mass_or_contacts(name):
     m = pair(name, name).model
     visual = m.geom_group == 1

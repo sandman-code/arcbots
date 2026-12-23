@@ -8,7 +8,7 @@ from arcbots_sim.experiments import robot_spin_facts, spin_hit
 from arcbots_sim.runtime import Spawn
 
 
-@pytest.mark.parametrize("name", ["prototype_a", "prototype_b", "alternate", "cad_example"])
+@pytest.mark.parametrize("name", ["prototype_a", "prototype_b", "alternate", "cad_example", "palm_attack"])
 def test_default_spin_is_reached_and_held(make_sim, name):
     sim = make_sim(resolve(name), spawns={"A": Spawn(0, 0, 0)})
     sim.step(None, 1000)

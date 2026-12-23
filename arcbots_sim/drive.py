@@ -45,7 +45,8 @@ class SensorObservation:
     time: float
     wheel_speeds: Tuple[float, ...]
     heading: float = 0.0   # rad since reset, as from an ideal gyro (no drift or noise)
-    accel: float = 0.0     # m/s^2, horizontal, mean over the last control period, ideal accelerometer
+    accel: Tuple[float, float] = (0.0, 0.0)   # m/s^2, chassis x and y, mean over the last control
+                                              # period, from an ideal accelerometer
 
 
 @dataclass(frozen=True)
@@ -71,7 +72,7 @@ def limit_targets(targets: np.ndarray, limit: float) -> np.ndarray:
 class WheelSpeedController:
     """Feed-forward plus PI on wheel speed, with conditional-integration anti-windup.
 
-    It also owns the two timed behaviours, dash and coasting after a hit, using
+    It also owns the timed behaviours: dash, and coasting or recoiling after a hit. It uses
     only what the robot could sense itself.
     """
 
@@ -92,15 +93,28 @@ class WheelSpeedController:
     def restart(self) -> None:
         """Forget everything, for a new round."""
         self.reset()
-        self.coast_until = self.dash_until = self.dash_ready_at = 0.0
+        self.coast_until = self.recoil_until = self.dash_until = self.dash_ready_at = 0.0
+        self.knock = (0.0, 0.0)   # m/s, velocity change of the current hit, drive frame
 
     def shape(self, obs: SensorObservation, cmd: Command) -> Command:
-        """Apply hit coast and dash to the driver's command."""
+        """Apply hit coast, recoil and dash to the driver's command."""
         c, t = self.config, obs.time + 1e-9
-        if t >= self.coast_until and obs.accel > c.hit_accel and c.hit_coast > 0:
-            self.coast_until, self.dash_until = obs.time + c.hit_coast, 0.0
-        if cmd.release or t < self.coast_until:
+        coast = c.recoil_sense if c.recoil_speed > 0 else c.hit_coast
+        if t >= self.coast_until and math.hypot(*obs.accel) > c.hit_accel and coast > 0:
+            self.coast_until, self.dash_until, self.knock = obs.time + coast, 0.0, (0.0, 0.0)
+            self.recoil_until = self.coast_until + c.recoil_time if c.recoil_speed > 0 else 0.0
+        if cmd.release:
+            self.recoil_until = 0.0   # cutting power always wins
             return Command(release=True)
+        if t < self.coast_until:
+            (ax, ay), co, si = obs.accel, math.cos(obs.heading), math.sin(obs.heading)
+            self.knock = (self.knock[0] + (co * ax - si * ay) * self.period,
+                          self.knock[1] + (si * ax + co * ay) * self.period)
+            return Command(release=True)
+        size = math.hypot(*self.knock)
+        if t < self.recoil_until and size > 0:
+            k = c.recoil_speed / size
+            return Command(k * self.knock[0], k * self.knock[1], cmd.yaw_rate)
         speed = math.hypot(cmd.vx, cmd.vy)
         if cmd.dash and speed > 0 and t >= self.dash_ready_at:
             self.dash_until, self.dash_ready_at = obs.time + c.dash_time, obs.time + c.dash_cooldown

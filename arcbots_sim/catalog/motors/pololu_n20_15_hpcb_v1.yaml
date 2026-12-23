@@ -1,0 +1,22 @@
+schema_version: 1
+id: pololu_n20_15_hpcb_v1
+revision: 1
+kind: motor
+# Published at 6 V: 2100 rpm and 0.15 A unloaded, 1.5 A and 0.25 kg cm (0.0245 N m) stalled, 9.5 g, 25 mm long.
+# The published values already include gearbox drag. Here the drag is separate, so that it also acts while
+# coasting: 0.15 / 1.5 of stall torque is drag, and the line below is 10% higher to give the same net output.
+source: "Pololu item 4786, 15:1 HPCB 6 V, https://www.pololu.com/product/4786/specs"
+provenance: {default: synthetic, note: "Speed and torque derived from published values, not measured; drag and rotor inertia estimated"}
+mount: {interface: n20_clamp_v1, pos_m: [-0.021, 0.0, 0.0]}  # housing centre from the axle
+shaft_interface: d_shaft_3mm_v1
+mass_kg: 0.0095          # housing only; it rides on the frame
+com_m: [0.0, 0.0, 0.0]
+inertia_kgm2: {ixx: 2.0e-7, iyy: 6.0e-7, izz: 6.0e-7, ixy: 0.0, ixz: 0.0, iyz: 0.0}
+rated_voltage_v: 6.0
+no_load_rpm: 2310.0
+speed_limit_radps: 187.0   # fastest wheel speed the controller asks for
+stall_torque_nm: 0.02695
+torque_limit_nm: 0.02695
+rotor_inertia_kgm2: 3.0e-6
+bearing_damping_nms: 1.0e-6
+bearing_friction_nm: 2.45e-3

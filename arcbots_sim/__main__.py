@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .assembly import Instance, assemble, mass_report
 from .catalog import Catalog
+from .config import GAME_RECOIL, ControllerConfig, SimConfig
 from .experiments import benchmark, measure, spin_sweep, timestep_study, write_csv
 from .match import SCENARIOS, Match, PursuitBot
 from .recording import Recorder, Run
@@ -17,6 +18,10 @@ def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="arcbots_sim", description="Modular omniwheel battle simulator")
     p.add_argument("--catalog", type=Path, help="use another catalog directory")
     sub = p.add_subparsers(dest="command", required=True)
+
+    def recoil(c):
+        c.add_argument("--recoil", type=float, default=GAME_RECOIL, metavar="SPEED",
+                       help="m/s all robots drive themselves along a knock; 0 only coasts (default %(default)s)")
 
     def add(name, help, *, pair=False, scenario=None):
         c = sub.add_parser(name, help=help)
@@ -37,9 +42,11 @@ def parser() -> argparse.ArgumentParser:
     c = add("play", "drive robot A against a pursuit bot", pair=True)
     c.add_argument("--jitter", type=float, default=0.02, help="seeded random spawn offset, m")
     c.add_argument("--out", type=Path, help="record the last round here")
+    recoil(c)
     c = add("run", "run a scenario without a window", pair=True, scenario="glancing")
     c.add_argument("--seconds", type=float)
     c.add_argument("--jitter", type=float, default=0.0)
+    recoil(c)
     c.add_argument("--out", type=Path)
     c = add("replay", "play back a recorded run")
     c.add_argument("run", type=Path)
@@ -66,6 +73,10 @@ def main(argv=None) -> int:
     except (ValueError, RuntimeError, OSError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
+
+
+def _config(args) -> SimConfig:
+    return SimConfig(controller=ControllerConfig(recoil_speed=args.recoil))
 
 
 def _builds(args, catalog):
@@ -104,7 +115,7 @@ def cmd_play(args, catalog):
     from .viewer import play
     recorder = Recorder(args.out, "play") if args.out else None
     match = Match(_builds(args, catalog), {"B": PursuitBot("B", "A")}, seed=args.seed, jitter=args.jitter,
-                  recorder=recorder)
+                  config=_config(args), recorder=recorder)
     play(match, lambda: _builds(args, catalog))
 
 
@@ -121,7 +132,7 @@ def _describe(event: dict, dt: float) -> str:
 def cmd_run(args, catalog):
     recorder = Recorder(args.out, args.scenario) if args.out else None
     match = Match.from_scenario(args.scenario, _builds(args, catalog), seed=args.seed, jitter=args.jitter,
-                                recorder=recorder)
+                                config=_config(args), recorder=recorder)
     for e in match.run(args.seconds or SCENARIOS[args.scenario].seconds):
         print(_describe(e.to_dict(), match.sim.config.timestep))
     print("health:", {k: round(v, 1) for k, v in match.battle.health.items()})

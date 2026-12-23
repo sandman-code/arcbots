@@ -1,0 +1,13 @@
+# 5.5 inch (140 mm) one-hand robot.
+schema_version: 1
+id: palm_attack
+type: attack
+frame: palm_140_v1
+drive:
+  wheel: omni_25_v1
+  motor: pololu_n20_15_hpcb_v1
+  driver: small_mosfet_v1
+battery: lipo_2s_small_v1
+ring:
+  part: palm_ring_v1
+  mount: fixed

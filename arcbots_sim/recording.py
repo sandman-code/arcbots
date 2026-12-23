@@ -22,7 +22,7 @@ from .drive import Command
 from .match import Match
 from .runtime import Spawn
 
-FORMAT = 4   # 2: default spin, commands in the drive frame. 3: wheel speed limit moved to the motor. 4: dash
+FORMAT = 5   # 2: default spin, commands in the drive frame. 3: wheel speed limit moved to the motor. 4: dash. 5: damage by mass
 POSITION_TOLERANCE = 1e-6   # m or quaternion/radian units, same installation
 
 

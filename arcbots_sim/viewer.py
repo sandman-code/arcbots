@@ -137,7 +137,8 @@ def hud(match, speed: float, message: str = "") -> str:
         lines.append(f"{color} {k} {r.build_id}: health {battle.health[k]:3.0f}  "
                      f"heading {np.degrees(r.yaw):4.0f} deg  spin {r.yaw_rate * 60 / (2 * np.pi):4.0f} rpm  "
                      f"ring {r.ring_speed:5.1f} rad/s")
-        state = (f"KNOCKED BACK {r.coasting:.1f}" if r.coasting > 0 else "DASHING" if r.dashing
+        state = (f"KNOCKED BACK {r.coasting:.1f}" if r.coasting > 0 else "RECOIL" if r.recoiling
+                 else "DASHING" if r.dashing
                  else f"dash in {r.dash_wait:.1f} s" if r.dash_wait > 0 else "dash READY")
         lines[-1] += f"  {state}"
     e = battle.last_impact

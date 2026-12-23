@@ -5,7 +5,7 @@ experiments (`sandbox/`) and a MuJoCo battle simulator (`arcbots_sim/`).
 
 ## Simulator
 
-Every shipped number except the motor's 6 V / 1000 RPM rating is a **synthetic
+Every shipped number except the motor ratings (6 V / 1000 RPM user-reported, N20 published) is a **synthetic
 estimate**. The tests check the simulation against itself and against basic
 physics. Nothing here has been validated on hardware.
 
@@ -49,11 +49,29 @@ refused and the current one stays.
   `config.py`: 1 is a dead stop, 0.2 is the default. Set a ring to 1.0 and press **B** to feel the difference.
 - **Hit coast.** When the accelerometer reads over 60 m/s^2 the motors release for 0.4 s, so the wheels
   do not brake away the knockback. The window shows KNOCKED BACK. Walls trigger it too.
+- **Recoil kick.** After a hit, a robot senses the knock with its accelerometer for 0.04 s, then drives itself
+  that way for 0.45 s. `play` and `run` take `--recoil SPEED` in m/s for all robots: 1.2 by default, 2 at most,
+  0 to coast instead. Average throws go from 22 to 58 cm for `palm_attack` and 21 to 51 cm for `prototype_a`
+  (4 centred hits each). **Space** cancels it. `spin`, `compare`, `timestep` and `benchmark` leave it off, so
+  they measure the hit itself.
 - **Dash.** **Shift** with a direction gives 1.4 m/s for 0.35 s, every 2.5 s. The pursuit bot uses it as well.
   A build with a slower motor dashes slower.
 
-With all of this, two attack robots meeting head-on are thrown back 47 cm on average, against 6 cm
+Without recoil, two attack robots meeting head-on are thrown back 47 cm on average, against 6 cm
 with rigid rings and no hit coast (4 hits each; `tests/test_play.py` checks it).
+
+### One-hand robot
+
+`palm_attack` is 140 mm (5.5 in) across and 0.29 kg, with 25 mm wheels and a real motor's published
+speed and torque (Pololu 15:1 N20). Fight two of them with `play --a palm_attack --b palm_attack`.
+
+- At its default 30 rad/s it stores 0.27 J, against 1.0 J for `prototype_a`.
+- Hits throw it 23 cm on average, 1.7 body widths; `prototype_a` goes 29 cm, 1.6 widths (12 hits each, random
+  angles). Lobe count, depth and steepness, ring friction, rim weight and spin all stayed within 19 to 24 cm.
+- Do not set `contact_damping_ratio` below 0.2: at 0.1 the 1 ms step nearly doubles the throw, and finer steps
+  show it is not real.
+
+Damage is scaled by weight, so a light robot in a mixed fight is hurt more by the same hit.
 
 ### Spin
 

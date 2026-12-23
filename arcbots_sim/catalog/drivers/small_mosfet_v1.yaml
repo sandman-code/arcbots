@@ -1,0 +1,12 @@
+schema_version: 1
+id: small_mosfet_v1
+revision: 1
+kind: driver
+source: "Synthetic MOSFET driver board for three small motors, 1.5 A peak each"
+provenance: {default: synthetic, note: "Stands in for a TB6612-class part; an L298N is too big and drops too much voltage"}
+mount: {interface: deck_grid_v1}
+mass_kg: 0.010
+com_m: [0.0, 0.0, 0.0]
+inertia_kgm2: {ixx: 2.0e-6, iyy: 2.0e-6, izz: 3.0e-6, ixy: 0.0, ixz: 0.0, iyz: 0.0}
+voltage_drop_v: 0.3
+pwm_deadband: 0.03

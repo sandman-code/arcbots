@@ -1,0 +1,22 @@
+schema_version: 1
+id: palm_140_v1
+revision: 1
+kind: frame
+source: "Synthetic one-hand frame for a 5.5 inch robot; no CAD behind it yet"
+provenance: {default: synthetic, note: "Mass covers shell, controller, gyro and wiring; modelled as a 52 mm disc"}
+# Part origin is the centre of the axle plane. +x is forward, +z up.
+mass_kg: 0.13
+com_m: [0.0, 0.0, 0.004]
+inertia_kgm2: {ixx: 9.5e-5, iyy: 9.5e-5, izz: 1.76e-4, ixy: 0.0, ixz: 0.0, iyz: 0.0}
+interfaces: {motor: n20_clamp_v1, driver: deck_grid_v1, battery: deck_grid_v1, ring: center_hub_v1}
+axles:   # three 25 mm long N20 motors fit nose-out inside this radius
+  - {angle_deg: 0.0, radius_m: 0.042, z_m: 0.0}
+  - {angle_deg: 120.0, radius_m: 0.042, z_m: 0.0}
+  - {angle_deg: 240.0, radius_m: 0.042, z_m: 0.0}
+driver_mount: {pos_m: [0.0, 0.0, 0.0]}
+battery_mount: {pos_m: [0.0, 0.0, 0.0285]}
+ring_mount: {pos_m: [0.0, 0.0, 0.0]}
+friction: 0.3
+geometry:
+  - {type: cylinder, size_m: [0.034, 0.005], pos_m: [0.0, 0.0, 0.0]}
+  - {type: cylinder, size_m: [0.046, 0.0015], pos_m: [0.0, 0.0, 0.0175]}

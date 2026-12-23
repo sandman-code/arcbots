@@ -62,6 +62,7 @@ class RobotState:
     ring_angle: float                # relative to chassis
     ring_speed: float                # relative to chassis, rad/s
     coasting: float                  # s of hit coast left
+    recoiling: bool                  # driving itself along the last knock
     dashing: bool
     dash_wait: float                 # s until the next dash is allowed
 
@@ -220,9 +221,12 @@ class Simulation:
         if self.tick % self._control_ticks == 0:
             for n, (ctl, cmd, s) in enumerate(zip(self._controllers, self._latched, self._slices)):
                 robot = self.assembly.robots[n]
-                heading = self._yaw(robot) - self._drive_yaw[n]
+                yaw = self._yaw(robot)
+                heading = yaw - self._drive_yaw[n]
                 v, last = d.qvel[robot.root_dof:robot.root_dof + 2].copy(), self._last_velocity[n]
-                accel = 0.0 if last is None else math.hypot(*(v - last)) / self.config.control_period
+                ax, ay = (0.0, 0.0) if last is None else (v - last) / self.config.control_period
+                co, si = math.cos(yaw), math.sin(yaw)
+                accel = (float(co * ax + si * ay), float(co * ay - si * ax))   # chassis axes
                 self._last_velocity[n] = v
                 obs = SensorObservation(self.time, tuple(speeds[s].tolist()), heading, accel)
                 cmd = ctl.shape(obs, cmd)
@@ -350,9 +354,13 @@ class Simulation:
                 ring_angle=float(d.qpos[r.ring_qpos]) if passive else 0.0,
                 ring_speed=float(d.qvel[r.ring_dof]) if passive else 0.0,
                 coasting=max(0.0, self._controllers[n].coast_until - self.time),
+                recoiling=self._controllers[n].coast_until <= self.time < self._controllers[n].recoil_until,
                 dashing=self.time < self._controllers[n].dash_until,
                 dash_wait=max(0.0, self._controllers[n].dash_ready_at - self.time))
         return Snapshot(self.tick, self.time, robots)
+
+    def masses(self) -> Dict[str, float]:
+        return {r.id: float(self.model.body_subtreemass[r.chassis]) for r in self.assembly.robots}
 
     def qpos(self) -> np.ndarray:
         """Copy of the generalized position, for recording and rendering."""

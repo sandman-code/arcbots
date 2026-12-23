@@ -1,0 +1,11 @@
+schema_version: 1
+id: lipo_2s_small_v1
+revision: 1
+kind: battery
+source: "Synthetic small 2S LiPo, about 350 to 450 mAh"
+provenance: {default: synthetic, note: "Constant voltage; sag is not modelled"}
+mount: {interface: deck_grid_v1}
+mass_kg: 0.030
+com_m: [0.0, 0.0, 0.0]
+inertia_kgm2: {ixx: 3.0e-6, iyy: 8.0e-6, izz: 1.0e-5, ixy: 0.0, ixz: 0.0, iyz: 0.0}
+voltage_v: 7.4

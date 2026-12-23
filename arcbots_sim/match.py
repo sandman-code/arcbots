@@ -121,7 +121,7 @@ class Match:
                  jitter: float = 0.0, recorder=None):
         self.sim = Simulation([Instance(k, b) for k, b in builds.items()], arena, config, seed, spawns, jitter)
         self.policies = dict(policies)
-        self.battle = Battle(self.sim.instance_ids, config.timestep, battle)
+        self.battle = Battle(self.sim.instance_ids, config.timestep, battle, self.sim.masses())
         self.recorder = recorder
         self.reset()
 
@@ -141,6 +141,7 @@ class Match:
     def rebuild(self, builds: Mapping[str, Build]) -> Snapshot:
         """Swap builds and restart. Raises and changes nothing if a build is rejected."""
         self.sim.rebuild([Instance(k, b) for k, b in builds.items()])
+        self.battle.set_masses(self.sim.masses())
         return self._restart()
 
     def _restart(self) -> Snapshot:
